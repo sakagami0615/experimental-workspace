@@ -19,6 +19,7 @@ class Pipe:
         """Administrator-configurable Pipe settings."""
 
         search_service_base_url: str = Field(default="http://search-service:8000")
+        search_service_api_key: str = Field(default="")
 
     def __init__(self) -> None:
         self.valves = self.Valves()
@@ -78,10 +79,15 @@ class Pipe:
 
     async def _request_answer(self, question: str) -> dict[str, Any]:
         """Call the Python search service."""
+        headers: dict[str, str] = {}
+        api_key = self.valves.search_service_api_key.strip()
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
         async with httpx.AsyncClient(timeout=60.0) as client:
             response = await client.post(
                 f"{self.valves.search_service_base_url.rstrip('/')}/answer",
                 json={"question": question},
+                headers=headers,
             )
             response.raise_for_status()
         return dict(response.json())
