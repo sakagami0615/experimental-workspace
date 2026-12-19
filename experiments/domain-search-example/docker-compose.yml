@@ -13,10 +13,11 @@ services:
       FETCH_PAGE_LIMIT: ${FETCH_PAGE_LIMIT:-3}
       MAX_CHARS_PER_PAGE: ${MAX_CHARS_PER_PAGE:-4000}
       REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-20}
+      SEARCH_SERVICE_API_KEY: ${SEARCH_SERVICE_API_KEY:-}
       UV_LINK_MODE: copy
       UV_PROJECT_ENVIRONMENT: /tmp/domain-search-example-venv
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       - searxng
     extra_hosts:
@@ -25,19 +26,18 @@ services:
   searxng:
     image: searxng/searxng:latest
     environment:
-      BASE_URL: http://localhost:8080/
+      BASE_URL: http://searxng:8080/
       INSTANCE_NAME: domain-search
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?Set SEARXNG_SECRET in .env (e.g. openssl rand -hex 32)}
     volumes:
       - ./config/searxng/settings.yml:/etc/searxng/settings.yml:ro
-    ports:
-      - "8080:8080"
 
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     environment:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
     ports:
-      - "${OPEN_WEBUI_PORT:-3002}:8080"
+      - "127.0.0.1:${OPEN_WEBUI_PORT:-3002}:8080"
     volumes:
       - open-webui-data:/app/backend/data
     extra_hosts:

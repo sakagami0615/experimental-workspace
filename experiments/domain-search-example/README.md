@@ -66,9 +66,14 @@ Ollama
 
 ```bash
 cp .env.example .env
+# SEARXNG_SECRET にランダムな秘密鍵を設定する（例: openssl rand -hex 32 の出力を設定）
 docker compose build
 docker compose up
 ```
+
+- `SEARXNG_SECRET` は未設定のままでは起動しない。`.env` に `openssl rand -hex 32` などで生成したランダム値を設定する（Git にコミットしない）。
+- 公開ポートはホストのループバック（`127.0.0.1:8000` / `127.0.0.1:3002`）に限定しており、`searxng` は Compose 内部ネットワークからのみアクセス可能。
+- `POST /answer` に Bearer トークン認証を強制したい場合は、`.env` の `SEARCH_SERVICE_API_KEY` と Open WebUI Pipe Function の Valves（`search_service_api_key`）に同じ値を設定する。
 
 Ollama はこの Compose では起動しない。`.env` の `OLLAMA_BASE_URL` に、別環境で動いている Ollama の URL を指定する。
 

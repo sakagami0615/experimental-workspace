@@ -1,7 +1,6 @@
 use_default_settings: true
 
-server:
-  secret_key: "domain-search-example-local-secret-change-me"
+# server.secret_key は固定値をコミットせず、docker-compose.yml 経由で環境変数 SEARXNG_SECRET から注入する。
 
 search:
   formats:

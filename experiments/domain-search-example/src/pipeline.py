@@ -62,6 +62,7 @@ async def answer_question(question: str, settings: AppSettings) -> AnswerRespons
     pages = await fetch_pages(
         [result.url for result in allowed_results],
         settings.request_timeout_seconds,
+        allowed_domains=settings.allowed_domain_list,
     )
     titles_by_url = {result.url: result.title for result in allowed_results}
     sources: list[Source] = []

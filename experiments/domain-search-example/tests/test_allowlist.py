@@ -27,3 +27,21 @@ def test_rejects_urls_without_http_scheme():
         "file:///etc/passwd",
         ["learn.microsoft.com"],
     )
+
+
+def test_rejects_urls_with_userinfo():
+    assert not is_allowed_url(
+        "https://user:pass@learn.microsoft.com/en-us/azure/",
+        ["learn.microsoft.com"],
+    )
+    assert not is_allowed_url(
+        "https://learn.microsoft.com@evil.example/path",
+        ["learn.microsoft.com"],
+    )
+
+
+def test_ignores_blank_allowed_domain_entries():
+    assert not is_allowed_url(
+        "https://evil.example/path",
+        ["", "   ", "learn.microsoft.com"],
+    )

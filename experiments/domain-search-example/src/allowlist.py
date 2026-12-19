@@ -14,10 +14,17 @@ def is_allowed_url(url: str, allowed_domains: Iterable[str]) -> bool:
         return False
     if not parsed.hostname:
         return False
+    if parsed.username is not None or parsed.password is not None:
+        return False
 
     hostname = normalize_domain(parsed.hostname)
+    if not hostname:
+        return False
+
     for domain in allowed_domains:
         allowed = normalize_domain(domain)
+        if not allowed:
+            continue
         if hostname == allowed or hostname.endswith(f".{allowed}"):
             return True
     return False
